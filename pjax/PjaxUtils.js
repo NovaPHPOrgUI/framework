@@ -114,12 +114,16 @@ class PjaxUtils {
     }
 
     /**
-     * 开始加载：显示进度条、清理旧页面状态
+     * 开始加载：清理旧页面状态；progress=false 时不拉 NProgress（首屏 seed 用）
+     * @param {{ progress?: boolean }} [options]
      */
-    beginLoad() {
+    beginLoad(options = {}) {
+        const progress = options.progress !== false;
         this.loading = true;
         try {
-            NProgress.start();
+            if (progress) {
+                NProgress.start();
+            }
             $.emitter.off();
             window.pageOnUnLoad();
             window.pageOnLoad = null;
@@ -129,6 +133,17 @@ class PjaxUtils {
         } catch (e) {
             $.logger.error(e);
         }
+    }
+
+    /**
+     * 关掉首屏全屏 loading（有就关，没有当空操作）
+     */
+    closeMainLoading() {
+        if (!window.mainAppLoading) {
+            return;
+        }
+        window.mainAppLoading.close();
+        window.mainAppLoading = null;
     }
 
     /**
@@ -169,8 +184,6 @@ class PjaxUtils {
 
         const onloadScript = () => {
             loader.load(window.pageLoadFiles, () => {
-                NProgress.done();
-
                 const $drawerSwitch = $("#navigation-drawer-switch");
                 const $drawer = $("#navigation-drawer");
                 if (window.pageNeedsSidebar) {
@@ -181,15 +194,13 @@ class PjaxUtils {
                     $drawer.addClass("d-none");
                 }
 
+                // 先跑 pageOnLoad（表格首屏请求），再收进度条，避免「页到了 → 进度没了 → 表格又盖一层 Loading」
                 if (typeof window.pageOnLoad === "function") {
                     window.pageOnLoad();
                 }
                 this.loading = false;
-
-                if (window.mainAppLoading) {
-                    window.mainAppLoading.close();
-                    window.mainAppLoading = null;
-                }
+                this.closeMainLoading();
+                NProgress.done();
             });
         };
 
@@ -232,14 +243,22 @@ class PjaxUtils {
             }
         }
 
-        this.beginLoad();
+        // seed 先探一下：首屏直出不需要进度条/进场淡入，否则必闪两下
+        const seedEl = document.getElementById("page");
+        const hasSeed = !!seedEl && seedEl.tagName === "ARTICLE";
+        this.beginLoad({ progress: !hasSeed });
 
         // seed 片段本就属于当前文档，不是新到达的页面，不复位视口
         const seed = this.takeSeed();
         const html = seed === null ? this.takeHtml(targetHref) : Promise.resolve(seed);
 
         html.then((text) => {
-            this.switchContent(text);
+            // 软跳转也不做进场淡入：outerHTML 已空一拍，再 opacity 动画就是「闪两下」
+            this.switchContent(text, { animate: false });
+            if (seed !== null) {
+                // 内容已在文档里，立刻摘遮罩，别等 pageOnLoad
+                this.closeMainLoading();
+            }
             if (seed === null) {
                 const [x, y] = Array.isArray(options.scrollPos) ? options.scrollPos : [0, 0];
                 window.scrollTo(x, y);
@@ -320,8 +339,10 @@ class PjaxUtils {
     /**
      * 将 HTML 片段中的锚点元素替换到当前文档，并执行其中的脚本
      * @param {string} html - 后端返回的 PJAX HTML 片段
+     * @param {{ animate?: boolean }} [options] - animate=false 跳过进场淡入（首屏 seed）
      */
-    switchContent(html) {
+    switchContent(html, options = {}) {
+        const animate = options.animate !== false;
         const doc = document.implementation.createHTMLDocument("pjax");
         doc.documentElement.innerHTML = html;
 
@@ -341,9 +362,9 @@ class PjaxUtils {
             }
         });
 
-        // 主内容区进场动效（motion.css）；用完立刻摘掉 class。
+        // 主内容区进场动效（motion.css）；首屏 seed 不播，避免「空一下再从透明淡入」
         const container = document.querySelector("#container");
-        if (container) {
+        if (animate && container) {
             container.classList.remove("nova-page-enter");
             void container.offsetWidth;
             container.classList.add("nova-page-enter");
