@@ -96,7 +96,7 @@ class ThemeSwitcher extends HTMLElement {
         this.localMode = localStorage.getItem('theme') || 'auto';
         this.changeMode(this.localMode);
 
-        this.localColor = localStorage.getItem('color') || MATERIAL_DEFAULT_COLOR;
+        this.localColor = ThemeSwitcher.initialColor(this) || MATERIAL_DEFAULT_COLOR;
         this.setColor(this.localColor);
 
         this.shadowRoot.getElementById('lightModeBtn').addEventListener('click', () => this.changeMode('light'));
@@ -114,8 +114,23 @@ class ThemeSwitcher extends HTMLElement {
         });
     }
 
-    connectedCallback() {
+    /** 用户已保存的颜色优先，其次是 default-color 属性（初始颜色） */
+    static initialColor(el) {
+        let saved = null;
+        try { saved = localStorage.getItem('color'); } catch (e) {}
+        return saved || (el && el.getAttribute('default-color')) || null;
+    }
 
+    static applyEarly(el) {
+        const color = ThemeSwitcher.initialColor(el);
+        if (color && window.mdui && mdui.setColorScheme) {
+            mdui.setColorScheme(color);
+        }
+    }
+
+    connectedCallback() {
+        // 不等待 materialColors.js 加载，先应用颜色，避免先闪默认紫色
+        ThemeSwitcher.applyEarly(this);
         let that = this;
         $.loader('framework/theme/materialColors.js',function () {
             that.init();
@@ -161,5 +176,8 @@ class ThemeSwitcher extends HTMLElement {
         this.setColor(event.target.value);
     }
 }
+
+// 脚本一执行就应用已保存颜色，早于组件挂载
+ThemeSwitcher.applyEarly(null);
 
 customElements.define('theme-switcher', ThemeSwitcher);
