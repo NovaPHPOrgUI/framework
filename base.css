@@ -3093,4 +3093,9 @@ button.badge:active {
   --vh: calc(100vh - var(--vh-offset));
 }
 
+
+/* 防止 Web Component 未升级前内容裸漏（PJAX 切换、首屏） */
+:not(:defined) {
+  display: none !important;
+}
 /*# sourceMappingURL=base.css.map */
