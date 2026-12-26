@@ -17,7 +17,8 @@ Web Component，在布局模板中自动加载：
 - **三种模式**：亮色（`light`）、暗色（`dark`）、自动（`auto`）
 - **预设颜色**：红、紫、蓝、绿、黄、灰 6 种
 - **自定义颜色**：通过颜色选择器自由选色
-- 主题和颜色自动存储到 `localStorage`（key: `theme`、`color`）
+- **初始颜色**：`default-color="#4CAF50"`，访客没有自己选过颜色时使用
+- 主题和访客自选的颜色存储到 `localStorage`（key: `theme`、`color`）；默认色不存
 
 ## 事件
 

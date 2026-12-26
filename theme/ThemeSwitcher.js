@@ -97,7 +97,7 @@ class ThemeSwitcher extends HTMLElement {
         this.changeMode(this.localMode);
 
         this.localColor = ThemeSwitcher.initialColor(this) || MATERIAL_DEFAULT_COLOR;
-        this.setColor(this.localColor);
+        this.applyColor(this.localColor);
 
         this.shadowRoot.getElementById('lightModeBtn').addEventListener('click', () => this.changeMode('light'));
         this.shadowRoot.getElementById('darkModeBtn').addEventListener('click', () => this.changeMode('dark'));
@@ -160,9 +160,14 @@ class ThemeSwitcher extends HTMLElement {
         $.emitter.emit('theme', mode);
     }
 
+    /** 访客自己选色：只有这里写 localStorage，默认色不能存，否则站点改了默认色老访客看不到 */
     setColor(color) {
+        localStorage.setItem('color', color.toLowerCase());
+        this.applyColor(color);
+    }
+
+    applyColor(color) {
         mdui.setColorScheme(color);
-        localStorage.setItem('color', color);
         this.localColor = color;
         this.syncActiveSwatch(color);
         const customInput = this.shadowRoot.getElementById('customColorInput');
