@@ -15,7 +15,7 @@
  */
 
 /** @type {string} 表单元素选择器字符串 */
-let formElems = "mdui-text-field,mdui-switch,mdui-checkbox,mdui-radio-group,mdui-select,mdui-slider,mdui-file-upload,mdui-area-picker,mdui-range-slider,mdui-chip-group,mdui-date-picker,mdui-search-input"
+let formElems = "mdui-text-field,mdui-switch,mdui-checkbox,mdui-radio-group,mdui-select,mdui-slider,mdui-file-upload,mdui-area-picker,mdui-range-slider,mdui-chip-group,mdui-segmented-group,mdui-date-picker,mdui-search-input"
 
 /**
  * 表单工具对象
@@ -77,7 +77,7 @@ $.form = {
             data[baseName] = $(item).prop("checked") ? 1 : 0;
         });
 
-        $(form).find("mdui-chip-group").each(function (key, item) {
+        $(form).find("mdui-chip-group,mdui-segmented-group").each(function (key, item) {
             let name = $(item).attr("name");
             data[name] = $(item).val();
         });
@@ -136,7 +136,7 @@ $.form = {
                 $(this)[0].value = value;
                 // 触发change事件
                 $(this).trigger('change');
-            } else if($(this).is("mdui-chip-group")){
+            } else if($(this).is("mdui-chip-group,mdui-segmented-group")){
                 $(this)[0].value = value
             } else if ($(this).is("mdui-file-upload")) {
                 $(this)[0].value = value

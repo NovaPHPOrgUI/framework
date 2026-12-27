@@ -77,6 +77,7 @@ window.jsMap = {
         ],
     SearchInput: "/components/searchInput/SearchInput.js",
     ChipGroup: "/components/chipGroup/mduiChipGroup.js",
+    SegmentedGroup: "/components/segmentedGroup/mduiSegmentedGroup.js",
     AreaPicker: "/components/areaPicker/AreaPicker.js",
     ImageViewer: [
         "/components/viewer/ImageViewer.js",
