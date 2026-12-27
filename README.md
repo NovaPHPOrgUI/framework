@@ -53,7 +53,7 @@
 
 ## 搜索框
 
-胶囊形搜索框，聚焦时描主色边。默认最宽 32rem，需要别的底色或宽度时在页面里覆盖。
+胶囊形搜索框，聚焦时描主色边。高度和分段切换 `mdui-chip-group[variant="segmented"]` 一致（桌面 2.75rem，手机 3rem），可以并排放。默认最宽 32rem，要放大时覆盖 `height` 和 `font-size`，图标会跟着字号变。
 
 ```html
 <form class="search-box" role="search">

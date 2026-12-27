@@ -1285,7 +1285,7 @@ button.badge {
 }
 
 /*------------------------------------*\
-  26. 搜索框
+  26. 搜索框（和分段切换 ChipGroup 等高，可并排放）
   用法: <form class="search-box" role="search">
           <mdui-icon name="search"></mdui-icon>
           <input type="search" placeholder="搜索" aria-label="搜索">
@@ -1296,11 +1296,12 @@ button.badge {
   align-items: center;
   gap: 0.75rem;
   max-width: 32rem;
-  height: 3.5rem;
+  height: 2.75rem;
   margin: 0;
   padding: 0 1.25rem;
   box-sizing: border-box;
   border-radius: 9999px;
+  font-size: 0.875rem;
   color: rgb(var(--mdui-color-on-surface));
   background: rgb(var(--mdui-color-surface-container));
   transition: box-shadow var(--nova-motion-duration-short4) var(--nova-motion-easing-standard);
@@ -1310,6 +1311,7 @@ button.badge {
   }
 
   mdui-icon {
+    font-size: 1.5em;
     color: rgb(var(--mdui-color-on-surface-variant));
   }
 
@@ -1320,13 +1322,20 @@ button.badge {
     border: 0;
     outline: 0;
     font: inherit;
-    font-size: 1rem;
     color: inherit;
     background: none;
 
     &::placeholder {
       color: rgb(var(--mdui-color-on-surface-variant));
     }
+  }
+}
+
+/* 手机上按钮和分段切换都变高；字号不到 16px 时 iOS 聚焦会放大页面 */
+@media (max-width: 839px) {
+  .search-box {
+    height: 3rem;
+    font-size: 1rem;
   }
 }
 
