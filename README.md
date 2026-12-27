@@ -51,6 +51,17 @@
 <p class="text-on-surface-12">12% 透明度</p>
 ```
 
+## 搜索框
+
+胶囊形搜索框，聚焦时描主色边。默认最宽 32rem，需要别的底色或宽度时在页面里覆盖。
+
+```html
+<form class="search-box" role="search">
+  <mdui-icon name="search"></mdui-icon>
+  <input type="search" placeholder="搜索名称" aria-label="搜索名称">
+</form>
+```
+
 ## 交互状态
 
 ### 悬停效果
