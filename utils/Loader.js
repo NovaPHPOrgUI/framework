@@ -146,7 +146,7 @@ const loader = (function (window, document) {
     }
 
     /** 分组：已加载/可合并/外部资源 */
-    function groupFiles(uris) {
+    function groupFiles(uris, element) {
         const uniqueUris = [...new Set(uris)];
         const groups = {
             bundle: { js: [], css: [] },
@@ -156,6 +156,12 @@ const loader = (function (window, document) {
         };
 
         for (const uri of uniqueUris) {
+            // element 模式的 CSS 每个 shadow root 都要注入一份，不看全局加载状态
+            if (element && /\.css(?:\?|#|$)/i.test(uri) && uri.startsWith(window.baseUri)) {
+                groups.bundle.css.push(uri);
+                continue;
+            }
+
             if (loadedResources[uri]) {
                 groups.loaded.push(uri);
                 continue;
@@ -244,7 +250,8 @@ const loader = (function (window, document) {
 
         const loader = type === 'js' ? loadScript : loadCSS;
         loader(bundleUrl, () => {
-            markBundleLoaded(files);
+            // 注入 shadow root 的 CSS 只对那个元素有效，不能算全局已加载
+            if (type === 'js' || !element) markBundleLoaded(files);
             onComplete();
         }, element);
     }
@@ -261,7 +268,7 @@ const loader = (function (window, document) {
         const uris = buildUris(paths);
 
 
-        const groups = groupFiles(uris);
+        const groups = groupFiles(uris, element);
         $.logger.debug("Load Modules", groups);
         const loadingQueue = groups.loading;
         // 预标记本域 bundle 文件为"加载中"，防止并发重复加载
