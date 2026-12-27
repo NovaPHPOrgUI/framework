@@ -278,7 +278,16 @@ $.form = {
                 return true;
             },
             callback: function (data) {
+                const $btn = $(form).find('mdui-button[type="submit"], button[type="submit"]');
+                if ($btn.prop('loading')) {
+                    return;
+                }
+                $btn.prop('loading', true);
+                const done = function () {
+                    $btn.prop('loading', false);
+                };
                 $.request.postForm(uri, data, function (response) {
+                    done();
                     if (response.code === 200){
                         $.toaster.success(response.msg);
                         if (typeof options.afterSubmit === 'function') {
@@ -287,7 +296,7 @@ $.form = {
                     } else {
                         $.toaster.error(response.msg);
                     }
-                });
+                }, done);
             }
         });
 
