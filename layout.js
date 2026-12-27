@@ -287,11 +287,21 @@ $(document)
             pjaxUtils.prefetch(href);
         }, HOVER_INTENT_MS);
     })
-    .on("click", "#navigation-drawer-switch", () => {
+    .on("click", "#navigation-drawer-switch, .navigation-drawer-switch", () => {
         if (navigationDrawerEl) {
             navigationDrawerEl.open = !navigationDrawerEl.open;
         }
     });
+
+// layout3 手机侧栏盖住页面，点了菜单就收起来。旧 layout 的行为不动。
+if (navigationDrawerEl && document.body.classList.contains("layout3")) {
+    navigationDrawerEl.addEventListener("click", (e) => {
+        const link = e.target.closest("[data-link], [data-pjax-item]");
+        if (link && mdui.breakpoint().down("md")) {
+            navigationDrawerEl.open = false;
+        }
+    });
+}
 
 $(document).on("scroll", function () {
     if (document.querySelector("html").scrollTop === 0) {

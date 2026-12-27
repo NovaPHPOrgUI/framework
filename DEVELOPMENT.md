@@ -26,8 +26,10 @@ static/
 ├── framework/              # 框架核心
 │   ├── bootloader.js       # 启动器：全局变量、jsMap
 │   ├── layout.js           # 布局：菜单、PJAX、全局事件
-│   ├── layout.tpl          # 后台布局（抽屉 + 可选品牌）
+│   ├── layout.tpl          # 后台布局（顶栏品牌 + 抽屉）
 │   ├── layout2.tpl         # 前台布局（顶栏品牌 + desktop/mobile nav）
+│   ├── layout3.tpl         # 后台布局（无顶栏：侧栏品牌 + 底部用户/主题/语言，手机底栏）
+│   │                       # 用法与 layout 相同：复制到 view/{module}/layout.tpl，控制器仍 init('layout')
 │   ├── menuNav.tpl         # 菜单：支持 type=section / type=system
 │   ├── tpl.tpl             # 子页面骨架模板
 │   ├── base.scss           # 全局 Reset + 工具类（详见 README.md）
