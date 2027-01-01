@@ -146,7 +146,12 @@ $.form = {
                 }
                 $(this)[0].value = value
             } else if ($(this).is("mdui-search-input")) {
-                $(this)[0].value = value == null ? '' : String(value);
+                const el = $(this)[0];
+                if (el.hasAttribute("multiple") && el.getAttribute("variant") !== "search-box") {
+                    el.value = value == null ? [] : value;
+                } else {
+                    el.value = value == null ? '' : String(value);
+                }
             } else {
                 if(typeof value === "object"){
                     value = JSON.stringify(value);
@@ -320,6 +325,10 @@ $.form = {
 
         $(form).find("mdui-chip-group").each(function (key, item) {
             $(item).val([]);
+        });
+
+        $(form).find("mdui-search-input").each(function (key, item) {
+            item.clear();
         });
 
         $(form).find("mdui-area-picker").each(function (key, item) {
