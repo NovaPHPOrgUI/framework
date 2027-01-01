@@ -36,14 +36,17 @@ static/
 │   ├── motion.scss         # 动效 token + PJAX/列表/封面常用动画
 │   ├── demo/               # 开发期风格参考（打包剔除）
 │   ├── utils/              # 框架工具类
-│   ├── pjax/               # PJAX 路由（切换时自动 nova-page-enter）
+│   ├── pjax/               # PJAX 路由（切换时给 #container 加 nova-page-enter）
 │   ├── theme/              # 主题切换 Web Component
 │   ├── language/           # 多语言 Web Component
 │   ├── imageLoader/        # 图片懒加载 Web Component
 │   └── libs/               # 第三方库（mdui、vhcheck）
-├── components/             # 可复用业务组件（各自有 README.md）
+├── components/             # Nova UI 组件，用 php nova.phar ui add 安装
 │   ├── dataTable/          # 数据表格
 │   ├── captcha/            # 验证码
+│   ├── chipGroup/          # 单选条
+│   ├── filterSelect/       # 筛选下拉
+│   ├── searchInput/        # 搜索 / 联想输入
 │   └── ...
 ├── js/                     # 页面级脚本（与后端路由对应）
 ├── css/                    # 页面级样式（按需）
@@ -91,7 +94,7 @@ window.pageOnUnLoad = function () { };
 
 ## 4. 全局 API 速查
 
-以下工具在 `publicScript.tpl` 中自动加载，所有页面可直接使用。
+`publicScript.tpl` 自动加载 Loading、Logger、Loader、Timing、Event、Toaster、Request、Preloader。`Form`、`Layer`、`URLUtils` 要写进 `pageLoadFiles`。`DialogForm` 自带 `Form`，`DataTable` 和 `CardView` 自带 `URLUtils`。
 
 ### 4.1 `$` — DOM 操作（优先使用）
 
@@ -106,6 +109,8 @@ $('#el').css('display', 'none');             // 样式
 $('#list').find('mdui-list-item').each(fn);  // 遍历
 $('#container').html('<p>内容</p>');          // 内容
 ```
+
+`$().on()` 会写 `event.data`。原生 `<input>` 的 `input` 事件是 `InputEvent`，`data` 只读，这个绑定会抛错。原生输入的 `input` 用 `$.emitter.on($('#kw').get(0), 'input', handler)`。`mdui-search-input`、`mdui-chip-group`、`mdui-filter-select` 听它们自己的 `change`。
 
 ### 4.2 `$.request` — HTTP 请求
 
@@ -139,7 +144,7 @@ es.close();
 - `401` → 框架自动拦截跳登录页
 - 其他 → `$.toaster.error(response.msg)`
 
-### 4.3 `$.form` — 表单操作
+### 4.3 `$.form` — 表单操作（`pageLoadFiles` 加载 `Form`）
 
 ```javascript
 $.form.get('#form');                         // 取值
@@ -168,7 +173,7 @@ $.toaster.warn('警告');
 $.toaster.error('错误');
 ```
 
-### 4.5 `$.layer` — 弹层
+### 4.5 `$.layer` — 弹层（`pageLoadFiles` 加载 `Layer`）
 
 ```javascript
 $.layer.alert({ msg, yes, title, btn });
@@ -328,11 +333,22 @@ pre.fetch(path).then(render).catch(showError);
 
 ### 5.6 jsMap 组件注册
 
-`bootloader.js` 中的 `window.jsMap` 定义可按需加载的组件映射，`pageLoadFiles` 使用 key 名：
+`bootloader.js` 中的 `window.jsMap` 定义可按需加载的组件映射，`pageLoadFiles` 使用 key 名。`jsMap` 里可以有尚未安装的组件；文件不存在时，后续代码会报组件未定义。
 
 ```javascript
-window.pageLoadFiles = ['DataTable', 'Layer'];
+window.pageLoadFiles = ['DataTable', 'Layer', 'SearchInput', 'ChipGroup', 'FilterSelect'];
 ```
+
+| 需求 | 组件 |
+|------|------|
+| 工具栏搜索 | `SearchInput`，`<mdui-search-input variant="search-box">` |
+| 表单联想 | `SearchInput`，默认 `mdui-search-input` |
+| 多选标签 | `SearchInput`，`<mdui-search-input multiple>` |
+| 分段切换 | `ChipGroup` |
+| 筛选下拉 | `FilterSelect` |
+| 表格 | `DataTable` |
+
+工具栏搜索读 `value`，听 `change`。页面不要再绑组件内部 input 的事件。
 
 ---
 
@@ -340,7 +356,7 @@ window.pageLoadFiles = ['DataTable', 'Layer'];
 
 ### 6.1 核心规则
 
-> ⚠️ **所有页面函数、变量必须定义在 `pageOnLoad` 内部，严禁暴露到全局作用域。**
+> ⚠️ **页面脚本每次进入都会重新执行。页面自己的函数和变量放在 `pageOnLoad` 内。** 多个页面共用的函数放进 `pageLoadFiles` 只加载一次的脚本，写成顶层函数。
 
 ```javascript
 window.pageLoadFiles = ['DataTable'];
@@ -378,11 +394,15 @@ window.pageOnLoad = function () {
 // ✅ 优先用 $
 $('#btn').on('click', handler);
 
-// ✅ 需 PJAX 自动清理
-$.emitter.on($('#btn')[0], 'click', handler);
+// ✅ 原生 input 的 input 事件
+$.emitter.on($('#kw').get(0), 'input', handler);
+
+// ✅ 搜索、分段切换、筛选下拉
+$('mdui-search-input').on('change', handler);
 
 // ❌ 禁止
 document.addEventListener('click', handler);
+$('#kw').on('input', handler);
 ```
 
 ---
@@ -402,7 +422,7 @@ document.addEventListener('click', handler);
 
 ### UI 组件
 
-统一使用 MDUI 2 Web Components（`mdui-button`、`mdui-text-field`、`mdui-select` 等）。
+统一使用 MDUI 2 Web Components（`mdui-button`、`mdui-text-field`、`mdui-select` 等）。工具栏搜索用 `mdui-search-input`，筛选下拉用 `mdui-filter-select`，分段切换用 `mdui-chip-group`。
 
 ### 样式规范
 
@@ -424,7 +444,7 @@ customElements.define('my-component', MyComponent);
 ```
 
 - 标签名 **kebab-case** 含连字符
-- 样式封装在 Shadow DOM 内
+- 需要隔离的组件用 Shadow DOM。`SearchInput`、`ChipGroup`、`FilterSelect` 用 light DOM，样式由组件自己注入
 
 ---
 

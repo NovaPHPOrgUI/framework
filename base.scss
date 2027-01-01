@@ -1285,11 +1285,8 @@ button.badge {
 }
 
 /*------------------------------------*\
-  26. 搜索框（和分段切换 ChipGroup 等高，可并排放）
-  用法: <form class="search-box" role="search">
-          <mdui-icon name="search"></mdui-icon>
-          <input type="search" placeholder="搜索" aria-label="搜索">
-        </form>
+  26. 手写胶囊搜索框（和分段切换 ChipGroup 等高，可并排放）
+  页面搜索用独立组件 SearchInput，样式在组件里，不走这里
 \*------------------------------------*/
 .search-box {
   display: flex;
